@@ -9,7 +9,7 @@ namespace PortfolioMvc.Modules.SocialPublishing.Services;
 
 public sealed class PublishingJobService
 {
-    public static readonly TimeZoneInfo CalendarZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+    public static TimeZoneInfo CalendarZone => PublishingTimeZone.Vietnam;
     private readonly SocialPublishingDb _db;
     private readonly ISocialPublishingProvider _provider;
 
@@ -131,7 +131,9 @@ public sealed class PublishingJobService
     private static bool IsWithinWindow(DateTimeOffset scheduled, PublishingPreset? preset)
     {
         if (preset?.WindowStart is not TimeSpan start || preset.WindowEnd is not TimeSpan end) return true;
-        var time = TimeZoneInfo.ConvertTime(scheduled, TimeZoneInfo.FindSystemTimeZoneById(preset.TimeZone)).TimeOfDay;
+        var zone = PublishingTimeZone.Resolve(preset.TimeZone);
+        if (zone is null) return false;
+        var time = TimeZoneInfo.ConvertTime(scheduled, zone).TimeOfDay;
         return start < end ? time >= start && time < end : time >= start || time < end;
     }
 }

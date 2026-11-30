@@ -33,5 +33,15 @@ public class HomeController : Controller {
         return LocalRedirect(SafeReturn(form.ReturnPath));
     }
     private string SafeReturn(string path) => Url.IsLocalUrl(path) ? path : "/";
-    [Route("/error")] public IActionResult Error() => Problem("Unable to process this request.");
+    [Route("/error")]
+    public IActionResult Error([FromServices] ILogger<HomeController> logger)
+    {
+        var failure = HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
+        if (failure is not null)
+        {
+            var traceId = System.Diagnostics.Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+            logger.LogError(failure.Error, "Request to {RequestPath} failed. Trace ID: {TraceId}", failure.Path, traceId);
+        }
+        return Problem("Unable to process this request.");
+    }
 }
