@@ -1,0 +1,54 @@
+@using PortfolioMvc.Modules.SocialPublishing.Services
+@model SocialAnalyticsPage
+@{ ViewData["Title"] = "Thống kê bài đăng"; }
+<header class="sp-heading">
+    <div><h1>Thống kê bài đăng</h1><p>@Model.Job.Video.Title · @Model.Job.Account.AccountName · @Model.Job.Account.Platform.PlatformName</p></div>
+    <a asp-controller="PublishingQueue" asp-action="Index" asp-route-date="@TimeZoneInfo.ConvertTime(Model.Job.ScheduledAt, PublishingJobService.CalendarZone).ToString("yyyy-MM-dd")">Quay lại lịch đăng</a>
+</header>
+<section class="sp-panel mb-3">
+    <h2>Ghi nhận số liệu thủ công</h2>
+    <form method="post" asp-action="Add" asp-route-jobId="@Model.Job.Id" class="sp-fields">
+        <input type="hidden" asp-for="Input.JobId" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <p class="sp-wide"><label asp-for="Input.Source">Nguồn số liệu</label><input asp-for="Input.Source" maxlength="250" required /></p>
+        <p><label asp-for="Input.Views">Lượt xem</label><input asp-for="Input.Views" min="0" /></p>
+        <p><label asp-for="Input.Likes">Lượt thích</label><input asp-for="Input.Likes" min="0" /></p>
+        <p><label asp-for="Input.Comments">Bình luận</label><input asp-for="Input.Comments" min="0" /></p>
+        <p><label asp-for="Input.Shares">Chia sẻ</label><input asp-for="Input.Shares" min="0" /></p>
+        <p><label asp-for="Input.Saves">Lượt lưu</label><input asp-for="Input.Saves" min="0" /></p>
+        <p><label asp-for="Input.Clicks">Lượt nhấp</label><input asp-for="Input.Clicks" min="0" /></p>
+        <p><label asp-for="Input.Orders">Đơn hàng</label><input asp-for="Input.Orders" min="0" /></p>
+        <div class="sp-wide"><button type="submit">Lưu số liệu</button></div>
+    </form>
+</section>
+<section class="sp-panel">
+    <h2>Lịch sử số liệu do người dùng nhập</h2>
+    @if (Model.Snapshots.Count == 0)
+    {
+        <p class="sp-muted">Chưa có số liệu.</p>
+    }
+    else
+    {
+        <div class="sp-table-wrap" tabindex="0" role="region" aria-label="Lịch sử số liệu">
+            <table class="sp-table">
+                <thead><tr><th scope="col">Ghi nhận</th><th scope="col">Nguồn</th><th scope="col">Xem</th><th scope="col">Thích</th><th scope="col">Bình luận</th><th scope="col">Chia sẻ</th><th scope="col">Lưu</th><th scope="col">Nhấp</th><th scope="col">Đơn</th></tr></thead>
+                <tbody>
+                @foreach (var snapshot in Model.Snapshots)
+                {
+                    <tr>
+                        <td>@TimeZoneInfo.ConvertTime(snapshot.CapturedAt, PublishingJobService.CalendarZone).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@snapshot.Source</td>
+                        <td>@(snapshot.Views?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Likes?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Comments?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Shares?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Saves?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Clicks?.ToString("N0") ?? "—")</td>
+                        <td>@(snapshot.Orders?.ToString("N0") ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

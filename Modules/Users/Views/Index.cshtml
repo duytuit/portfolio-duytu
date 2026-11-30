@@ -1,0 +1,99 @@
+@using System.Security.Claims
+@using PortfolioMvc.Common
+@using PortfolioMvc.ViewModels
+@using PortfolioMvc.Modules.Users.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model PaginatedResult<UserRow>
+@{
+    Layout = "~/Modules/SocialPublishing/Views/_AdminLayout.cshtml";
+    ViewData["Title"] = "Người dùng";
+}
+<header class="sp-heading"><h1>Người dùng và phân quyền</h1></header>
+@if (TempData["UserError"] is string error)
+{
+    <p class="validation-summary-errors" role="alert">@error</p>
+}
+<div class="sp-grid">
+    <section class="sp-panel">
+        <h2>Danh sách người dùng</h2>
+        @if (Model.Items.Count == 0)
+        {
+            <p>Chưa có tài khoản. Hãy tạo một quản trị viên để đăng nhập bằng mật khẩu.</p>
+        }
+        else
+        {
+            <div class="sp-table-wrap" tabindex="0" role="region" aria-label="Danh sách người dùng">
+                <table class="sp-table">
+                    <thead><tr><th scope="col">Tên đăng nhập</th><th scope="col">Vai trò và trạng thái</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Items)
+                    {
+                        <tr>
+                            <td>@row.Username</td>
+                            <td>
+                                @if (row.Role == AdminUser.SuperAdmin)
+                                {
+                                    <span>SuperAdmin · Toàn quyền</span>
+                                }
+                                else if (User.FindFirstValue(ClaimTypes.NameIdentifier) == row.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                                {
+                                    <span>Quản trị viên · Tài khoản của bạn</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-action="Update" asp-route-id="@row.Id" class="sp-stack">
+                                        <select name="role" aria-label="Vai trò của @row.Username">
+                                            <option value="@AdminUser.Administrator" selected="@(row.Role == AdminUser.Administrator)">Quản trị viên</option>
+                                            <option value="@AdminUser.Editor" selected="@(row.Role == AdminUser.Editor)">Biên tập viên</option>
+                                        </select>
+                                        <select name="active" aria-label="Trạng thái của @row.Username">
+                                            <option value="true" selected="@row.IsActive">Đang bật</option>
+                                            <option value="false" selected="@(!row.IsActive)">Đã tắt</option>
+                                        </select>
+                                        <button class="sp-secondary" type="submit">Lưu thay đổi</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="sp-pagination" aria-label="Phân trang người dùng">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)">Trang trước</a>
+                    }
+                    <span>Trang @Model.CurrentPage / @Model.TotalPages · @Model.TotalItems tài khoản</span>
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)">Trang sau</a>
+                    }
+                </nav>
+            }
+        }
+    </section>
+    <section class="sp-panel">
+        <h2>Tạo người dùng</h2>
+        <form method="post" asp-action="Create" class="sp-stack">
+            <p class="sp-field"><label for="username">Tên đăng nhập</label><input id="username" name="Username" required pattern="[a-zA-Z0-9._\-]{3,64}" autocomplete="off" /></p>
+            <p class="sp-field"><label for="password">Mật khẩu</label><input id="password" name="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></p>
+            @await Html.PartialAsync("_CompactSelect", new CompactSelectModel
+            {
+                Id = "role",
+                Name = "Role",
+                Label = "Vai trò",
+                Value = AdminUser.Editor,
+                Required = true,
+                Options = new[]
+                {
+                    new CompactSelectOption { Value = AdminUser.Editor, Text = "Biên tập viên · Social Publishing" },
+                    new CompactSelectOption { Value = AdminUser.Administrator, Text = "Quản trị viên · Người dùng và Social Publishing" }
+                }
+            })
+            <button type="submit">Tạo người dùng</button>
+        </form>
+    </section>
+</div>

@@ -7,6 +7,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from html import unescape
 from html.parser import HTMLParser
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:5000').rstrip('/')
@@ -62,13 +63,16 @@ try:
     code,_,headers=request('/contact',{'__RequestVerificationToken':token,'Name':'Smoke test','Email':marker,'Subject':'Conversion check','Message':'Synthetic test data','ReturnPath':'https://example.com'})
     check(code==302 and headers['Location']=='/','contact redirect; external redirect rejected')
     code,html,_=request('/')
-    check('Đã gửi lời nhắn thành công' in html or 'Không gửi được lời nhắn' in html,'contact result notice')
+    notice = unescape(html)
+    check('Đã gửi lời nhắn thành công' in notice or 'Không gửi được lời nhắn' in notice,'contact result notice')
     contacts_after=contacts_file.read_bytes() if contacts_file.exists() else None
     check(contacts_after==contacts_before,'contact was not written to contacts.jsonl')
     token=Page(html).tokens[0]
     code,_,headers=request('/newsletter',{'__RequestVerificationToken':token,'Email':marker,'ReturnPath':'/hireus'})
     check(code==302 and headers['Location']=='/hireus','newsletter redirect')
-    check('Your newsletter registration has been saved' in request('/hireus')[1],'newsletter notice')
+    code,_,headers=request('/hireus')
+    check(code==301 and headers['Location']=='/contact','legacy hire route redirects to contact')
+    check('Your newsletter registration has been saved' in request('/contact')[1],'newsletter notice')
     for file in ['subscribers.jsonl']:
         check(any(json.loads(s).get('Email')==marker for s in (directory/file).read_text().splitlines()),'persisted '+file)
 finally:

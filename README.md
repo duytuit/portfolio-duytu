@@ -1,5 +1,16 @@
 # Portfolio — ASP.NET Core 6 MVC
 
+## Social Publishing
+
+Xem [cấu trúc và hướng dẫn chạy module Social Publishing](Modules/SocialPublishing/README.md).
+
+## Persistence và caching
+
+`Infrastructure/Persistence` chứa cấu hình kết nối SQL Server, helper ADO.NET nhận tham số SQL và repository EF Core. Danh mục nền tảng Social Publishing được cache 30 giây và xóa khỏi cache sau khi đổi trạng thái nền tảng. Đăng nhập, phân quyền và kiểm tra dữ liệu khi ghi truy vấn SQL Server trực tiếp.
+
+Ứng dụng mặc định dùng cache bộ nhớ. Đặt `Caching__UseRedis=true` và cung cấp `ConnectionStrings__Redis` để dùng Redis. Có thể đặt `Caching__KeyPrefix` riêng cho từng deployment dùng chung Redis. Khi Redis lỗi hoặc hết thời gian chờ, ứng dụng đọc danh mục trực tiếp từ SQL Server.
+
+
 Chuyển từ ReactJS trong `portfolio-duytu.rar` sang MVC: Controller C#, Razor Views, CSS biên dịch sẵn và JavaScript thuần. Không cần React, Vite hay Node.js để chạy.
 
 ## Chạy ứng dụng

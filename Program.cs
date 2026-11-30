@@ -1,6 +1,7 @@
 using PortfolioMvc.Services;
-using PortfolioMvc.Modules.VideoTrimmer;
-using PortfolioMvc.Modules.TikTok;
+using PortfolioMvc.Configuration;
+using PortfolioMvc.Infrastructure.Middleware;
+using PortfolioMvc.Modules.SocialPublishing;
 using Serilog;
 
 var logDirectory = Path.Combine(AppContext.BaseDirectory, "Logs");
@@ -20,12 +21,17 @@ try
     builder.Host.UseSerilog();
     builder.Configuration.AddJsonFile("appsettings.Telegram.local.json", optional: true, reloadOnChange: true)
         .AddEnvironmentVariables();
-    builder.Services.AddControllersWithViews();
+    builder.Services.AddPortfolioWeb(builder.Configuration);
+    builder.Services.AddPortfolioInfrastructure(builder.Configuration);
     builder.Services.AddSingleton<SubmissionStore>();
     builder.Services.AddSingleton<TelegramNotifier>();
-    builder.Services.AddVideoTrimmerModule(builder.Configuration);
-    builder.Services.AddTikTokModule(builder.Configuration);
+    builder.Services.AddPortfolioModules(builder.Configuration);
     var app = builder.Build();
+    if (args.Length == 1 && args[0] == "social-publishing-script")
+    {
+        await app.Services.WriteSocialPublishingMigrationAsync();
+        return;
+    }
     app.Lifetime.ApplicationStarted.Register(() =>
         Log.Information("Web host started. File logs directory: {LogDirectory}", logDirectory));
     if (app.Environment.IsDevelopment())
@@ -58,16 +64,24 @@ try
                 if (path != normalized) { context.Response.Redirect(normalized + context.Request.QueryString, permanent: true); return; }
             }
         }
+        context.Response.OnStarting(() =>
+        {
+            if (context.Response.StatusCode >= 400) context.Response.Headers["X-Robots-Tag"] = "noindex";
+            return Task.CompletedTask;
+        });
         await next();
-        if (context.Response.StatusCode >= 400) context.Response.Headers["X-Robots-Tag"] = "noindex";
     });
     app.UseRouting();
+    app.UseMiddleware<AdminAvailabilityMiddleware>();
+    app.UseAuthentication();
+    app.UseAuthorization();
     app.MapControllers();
     app.Run();
 }
 catch (Exception ex)
 {
     Log.Fatal(ex, "Host terminated unexpectedly");
+    Environment.ExitCode = 1;
 }
 finally
 {

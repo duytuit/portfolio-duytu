@@ -1,0 +1,35 @@
+@using PortfolioMvc.Modules.Users.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model RegisterUserInput
+@{
+    Layout = "~/Modules/SocialPublishing/Views/_AdminLayout.cshtml";
+    ViewData["Title"] = "Đăng ký";
+}
+<section class="sp-panel">
+    <h1>Đăng ký tài khoản</h1>
+    <form method="post" asp-action="Register" class="sp-stack">
+        <p>@(ViewData["FirstAccount"] is true ? "Tài khoản đầu tiên sẽ có toàn quyền quản trị." : "Tài khoản mới cần được quản trị viên kích hoạt.")</p>
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="sp-field">
+            <label asp-for="Username">Tên đăng nhập</label>
+            <input asp-for="Username" required minlength="3" maxlength="64" autocomplete="username" />
+        </div>
+        <div class="sp-field">
+            <label asp-for="Password">Mật khẩu</label>
+            <input asp-for="Password" type="password" required minlength="6" maxlength="128" autocomplete="new-password" />
+        </div>
+        <div class="sp-field">
+            <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
+            <input asp-for="ConfirmPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" />
+        </div>
+        @if (ViewData["RequireAccessKey"] is true)
+        {
+            <div class="sp-field">
+                <label for="accessKey">Khóa khởi tạo</label>
+                <input id="accessKey" name="AccessKey" type="password" required maxlength="512" />
+            </div>
+        }
+        <button type="submit">Đăng ký</button>
+        <a asp-controller="SocialPublishing" asp-action="Login">Quay lại đăng nhập</a>
+    </form>
+</section>

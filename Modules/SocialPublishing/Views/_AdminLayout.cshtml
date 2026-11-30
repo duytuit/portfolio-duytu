@@ -1,0 +1,82 @@
+@using Microsoft.AspNetCore.Authorization
+@using PortfolioMvc.Configuration
+@inject IAuthorizationService AuthorizationService
+@{
+    Layout = null;
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var login = action is "Login" or "Register";
+    var settings = action is "Settings" or "AddGroup" or "AddPreset";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] · Social Publishing</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/social-publishing.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-components.css" asp-append-version="true" />
+</head>
+<body class="@(login ? "sp-login" : "sp-shell")" data-admin-shell>
+    @if (!login)
+    {
+        <aside class="sp-sidebar" id="admin-sidebar">
+            <a class="sp-brand" asp-controller="Admin" asp-action="Index" aria-label="DexTech · Quản trị">
+                <img src="~/img/dextech-icon.svg" alt="" width="32" height="32" />
+                <span>DexTech <small>Quản trị</small></span>
+            </a>
+            <nav aria-label="Quản trị Social Publishing">
+                @foreach (var item in SidebarMenu.Items)
+                {
+                    if ((await AuthorizationService.AuthorizeAsync(User, item.Policy)).Succeeded)
+                    {
+                        var active = item.Controller == controller && (controller != "SocialPublishing"
+                            || item.Action == (settings ? "Settings" : "Index"));
+                        <a asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(active ? "page" : null)" title="@item.Title">
+                            <span class="sp-nav-icon" aria-hidden="true">@(item.Controller == "Users" ? "◎" : item.Action == "Settings" ? "≋" : "▦")</span>
+                            <span class="sp-nav-label">@item.Title</span>
+                        </a>
+                    }
+                }
+            </nav>
+        </aside>
+        <button type="button" class="sp-backdrop" data-sidebar-close aria-label="Đóng menu" tabindex="-1"></button>
+    }
+    <div class="sp-workspace">
+        @if (!login)
+        {
+            <header class="sp-topbar">
+                <div class="sp-toolbar">
+                    <button type="button" class="sp-tool" data-sidebar-toggle aria-controls="admin-sidebar" aria-expanded="true" aria-label="Ẩn hoặc hiện thanh điều hướng">☰</button>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="sp-toolbar">
+                    <div class="sp-appearance" role="group" aria-label="Tùy chỉnh giao diện">
+                        <button type="button" class="sp-tool" data-font-step="-1" aria-label="Giảm cỡ chữ">A−</button>
+                        <button type="button" class="sp-tool" data-font-step="1" aria-label="Tăng cỡ chữ">A+</button>
+                        <button type="button" class="sp-tool" data-theme-toggle aria-label="Giao diện tối" aria-pressed="false">☾</button>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+                    {
+                        <span class="sp-identity">@User.Identity!.Name</span>
+                    }
+                    <form method="post" asp-controller="SocialPublishing" asp-action="Logout">
+                        <button class="sp-tool sp-signout" type="submit">Đăng xuất</button>
+                    </form>
+                </div>
+            </header>
+        }
+        <main class="sp-content">
+            @RenderBody()
+        </main>
+    </div>
+    <partial name="_UiFeedback" />
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
+    <script src="~/js/ui-components.js" asp-append-version="true" defer></script>
+    <script src="~/js/form-components.js" asp-append-version="true" defer></script>
+    <script src="~/js/data-components.js" asp-append-version="true" defer></script>
+    <script src="~/js/admin-layout.js" asp-append-version="true" defer></script>
+</body>
+</html>

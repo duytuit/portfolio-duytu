@@ -1,0 +1,30 @@
+@{ ViewData["Title"] = "Đăng nhập"; }
+<section class="sp-panel">
+    <h1>Đăng nhập Social Publishing</h1>
+    @if (TempData["RegistrationNotice"] is string notice)
+    {
+        <p role="status">@notice</p>
+    }
+    <form method="post" asp-action="Login" class="sp-stack">
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="sp-field">
+            <label for="username">Tên đăng nhập</label>
+            <input id="username" name="Username" required maxlength="64" autocomplete="username" />
+            <label for="password">Mật khẩu</label>
+            <input id="password" name="Password" type="password" required maxlength="128" autocomplete="current-password" />
+        </div>
+        <button type="submit">Đăng nhập</button>
+    </form>
+    <p><a asp-controller="Registration" asp-action="Register">Đăng ký tài khoản</a></p>
+    @if (ViewData["BootstrapEnabled"] is true)
+    {
+        <details>
+            <summary>Đăng nhập bằng khóa khởi tạo</summary>
+            <form method="post" asp-action="Login" class="sp-stack">
+                <label for="accessKey">Khóa quản trị</label>
+                <input id="accessKey" name="AccessKey" type="password" required maxlength="512" />
+                <button type="submit">Đăng nhập bằng khóa</button>
+            </form>
+        </details>
+    }
+</section>
