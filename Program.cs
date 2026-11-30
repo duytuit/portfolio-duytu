@@ -29,7 +29,8 @@ try
     var app = builder.Build();
     if (args.Length == 1 && args[0] == "social-publishing-script")
     {
-        await app.Services.WriteSocialPublishingMigrationAsync();
+        var path = Path.Combine(app.Environment.ContentRootPath, "Modules", "SocialPublishing", "Sql", "CreateSocialPublishing.sql");
+        Console.WriteLine(await File.ReadAllTextAsync(path));
         return;
     }
     app.Lifetime.ApplicationStarted.Register(() =>
@@ -71,6 +72,11 @@ try
         });
         await next();
     });
+    app.UseWhen(context =>
+        (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+        && !context.Request.Path.StartsWithSegments("/api")
+        && !Path.HasExtension(context.Request.Path.Value),
+        branch => branch.UseStatusCodePagesWithReExecute("/errors/{0}"));
     app.UseRouting();
     app.UseMiddleware<AdminAvailabilityMiddleware>();
     app.UseAuthentication();

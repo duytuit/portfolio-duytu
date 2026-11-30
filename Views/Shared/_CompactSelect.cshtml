@@ -1,6 +1,7 @@
 @model PortfolioMvc.ViewModels.CompactSelectModel
 @{
     var validationId = $"{Model.Id}-validation";
+    var value = ViewData.ModelState.TryGetValue(Model.Name, out var entry) ? entry.AttemptedValue : Model.Value;
 }
 <div class="compact-field compact-floating-field" data-floating-field>
     <select id="@Model.Id"
@@ -12,7 +13,7 @@
             required="@Model.Required">
         @foreach (var option in Model.Options)
         {
-            if (option.Value == Model.Value)
+            if (option.Value == value)
             {
                 <option value="@option.Value" selected>@option.Text</option>
             }

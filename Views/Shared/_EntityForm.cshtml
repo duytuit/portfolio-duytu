@@ -10,7 +10,8 @@
         }
     </div>
     <form id="@Model.Id"
-          data-api-entity-form
+          class="@Model.FormCssClass"
+          data-api-entity-form="@(Model.UseAjax ? "true" : "false")"
           data-endpoint="@Model.Endpoint"
           data-id-field="@Model.IdFieldName"
           data-entity-key-field="@Model.EntityKeyField"
@@ -19,7 +20,14 @@
           method="post"
           action="@Model.Endpoint"
           asp-antiforgery="true">
-        <input type="hidden" name="@Model.IdFieldName" value="" />
+        @if (Model.UseAjax)
+        {
+            <input type="hidden" name="@Model.IdFieldName" value="" />
+        }
+        else
+        {
+            <div asp-validation-summary="All" role="alert"></div>
+        }
         @foreach (var field in Model.Fields)
         {
             if (field.Type == "select")
@@ -72,12 +80,15 @@
                     Type = field.Type,
                     Value = field.Value,
                     Placeholder = field.Placeholder,
+                    MaxLength = field.MaxLength,
+                    Min = field.Min,
+                    Max = field.Max,
                     Required = field.Required
                 })
             }
         }
         <button id="@(Model.Id)-submit"
-                class="btn btn-primary w-100"
+                class="btn btn-primary w-100 sp-wide"
                 type="submit"
                 data-entity-form-submit>@Model.InsertButtonText</button>
         @if (!string.IsNullOrWhiteSpace(Model.MessageId))

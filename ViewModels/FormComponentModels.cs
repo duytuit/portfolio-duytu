@@ -9,7 +9,11 @@ namespace PortfolioMvc.ViewModels
         public string? Value { get; set; }
         public string? Placeholder { get; set; }
         public string? Autocomplete { get; set; }
+        public int? MinLength { get; set; }
         public int? MaxLength { get; set; }
+        public string? Accept { get; set; }
+        public string? Min { get; set; }
+        public string? Max { get; set; }
         public bool Required { get; set; }
         public string? CssClass { get; set; }
     }

@@ -10,7 +10,7 @@ public sealed class PublishingVideo
     [MaxLength(150)] public string Title { get; set; } = "";
     [MaxLength(64)] public string Sha256 { get; set; } = "";
     public long FileSize { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
 }
 
 public sealed class PublishingJob

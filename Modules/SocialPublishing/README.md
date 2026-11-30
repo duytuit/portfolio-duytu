@@ -10,16 +10,9 @@ Module mặc định tắt. Để chạy trang quản trị trên môi trường
 | `SocialPublishing__AdminAccessKey` | Khóa khởi tạo ngẫu nhiên ít nhất 32 ký tự, cấp qua secret store hoặc biến môi trường |
 | `SocialPublishing__Enabled` | `true` |
 
-Từ thư mục gốc của repo, sinh SQL từ các migration EF Core 6 bằng PowerShell.
+Chạy [CreateSocialPublishing.sql](Sql/CreateSocialPublishing.sql) trong database đã cấu hình để tạo các bảng nền tảng, tài khoản, nhóm và preset trong `dbo`. Script dùng cho các bảng chưa được tạo. Nếu database đã có dữ liệu ở schema `social` từ bản cũ, cần chuyển bảng và dữ liệu sang `dbo` trước khi dùng phiên bản mới. Trong cùng database, chạy riêng [CreateAdminUsers.sql](../Users/Sql/CreateAdminUsers.sql) khi cần tạo bảng `dbo.AdminUsers`.
 
-```powershell
-dotnet build
-dotnet .\bin\Debug\net6.0\PortfolioMvc.dll social-publishing-script | Set-Content -Encoding UTF8 social-publishing.sql
-```
-
-Áp dụng file SQL vào database đã cấu hình để tạo các bảng Social Publishing. Trong cùng database, chạy riêng [CreateAdminUsers.sql](../Users/Sql/CreateAdminUsers.sql) khi cần tạo bảng `dbo.AdminUsers`.
-
-Mở `https://localhost:5001/admin/register` để đăng ký. Nếu bảng `dbo.AdminUsers` trống, tài khoản đầu tiên nhận vai trò `SuperAdmin` và đăng nhập ngay. Nếu đã cấu hình khóa khởi tạo, nhập khóa khi đăng ký tài khoản đầu tiên. Các lượt đăng ký tiếp theo tạo tài khoản biên tập viên chờ kích hoạt tại `/admin/users`.
+Mở `https://localhost:5001/admin/register` để đăng ký. Mọi tài khoản tự đăng ký đều ở trạng thái chờ cấp quyền và chưa được kích hoạt. Quản trị viên chọn vai trò và bật tài khoản tại `/admin/users`. Nếu chưa có quản trị viên đang hoạt động, đặt `SocialPublishing__AdminAccessKey` rồi dùng mục đăng nhập bằng khóa khởi tạo để cấp quyền cho tài khoản đầu tiên.
 
 SuperAdmin có toàn quyền quản trị. Quản trị viên quản lý người dùng và Social Publishing. Biên tập viên đã kích hoạt có quyền Social Publishing.
 

@@ -1,0 +1,27 @@
+@model bool
+@{ Layout = null; }
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Không tìm thấy trang | DexTech</title>
+    <link rel="stylesheet" href="~/css/error-page.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="error-card">
+        <img src="~/img/dextech-icon.svg" width="40" height="40" alt="DexTech" />
+        <p class="error-code">404</p>
+        <h1>Không tìm thấy trang</h1>
+        <p>Đường dẫn có thể đã thay đổi hoặc trang đã bị gỡ.</p>
+        <nav aria-label="Điều hướng">
+            <a class="error-home" href="~/">Về trang chủ</a>
+            @if (Model)
+            {
+                <a href="~/admin">Về khu vực quản trị</a>
+            }
+        </nav>
+    </main>
+</body>
+</html>

@@ -8,27 +8,23 @@
 <section class="sp-panel">
     <h1>Đăng ký tài khoản</h1>
     <form method="post" asp-action="Register" class="sp-stack">
-        <p>@(ViewData["FirstAccount"] is true ? "Tài khoản đầu tiên sẽ có toàn quyền quản trị." : "Tài khoản mới cần được quản trị viên kích hoạt.")</p>
+        <p>Tài khoản mới cần được quản trị viên cấp quyền và kích hoạt.</p>
         <div asp-validation-summary="All" role="alert"></div>
-        <div class="sp-field">
-            <label asp-for="Username">Tên đăng nhập</label>
-            <input asp-for="Username" required minlength="3" maxlength="64" autocomplete="username" />
-        </div>
-        <div class="sp-field">
-            <label asp-for="Password">Mật khẩu</label>
-            <input asp-for="Password" type="password" required minlength="6" maxlength="128" autocomplete="new-password" />
-        </div>
-        <div class="sp-field">
-            <label asp-for="ConfirmPassword">Nhập lại mật khẩu</label>
-            <input asp-for="ConfirmPassword" type="password" required minlength="6" maxlength="128" autocomplete="new-password" />
-        </div>
-        @if (ViewData["RequireAccessKey"] is true)
+        @await Html.PartialAsync("_CompactInput", new CompactInputModel
         {
-            <div class="sp-field">
-                <label for="accessKey">Khóa khởi tạo</label>
-                <input id="accessKey" name="AccessKey" type="password" required maxlength="512" />
-            </div>
-        }
+            Id = "Username", Name = nameof(RegisterUserInput.Username), Label = "Tên đăng nhập", Value = Model.Username,
+            Required = true, MinLength = 3, MaxLength = 64, Autocomplete = "username"
+        })
+        @await Html.PartialAsync("_CompactInput", new CompactInputModel
+        {
+            Id = "Password", Name = nameof(RegisterUserInput.Password), Label = "Mật khẩu", Type = "password",
+            Required = true, MinLength = 6, MaxLength = 128, Autocomplete = "new-password"
+        })
+        @await Html.PartialAsync("_CompactInput", new CompactInputModel
+        {
+            Id = "ConfirmPassword", Name = nameof(RegisterUserInput.ConfirmPassword), Label = "Nhập lại mật khẩu", Type = "password",
+            Required = true, MinLength = 6, MaxLength = 128, Autocomplete = "new-password"
+        })
         <button type="submit">Đăng ký</button>
         <a asp-controller="SocialPublishing" asp-action="Login">Quay lại đăng nhập</a>
     </form>

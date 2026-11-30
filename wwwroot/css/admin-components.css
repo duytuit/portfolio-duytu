@@ -1,15 +1,16 @@
 .compact-field { position: relative; min-width: 0; margin: .35rem 0 .65rem; }
+.sp-field.compact-field { margin: 0; }
 .compact-floating-field .form-label {
     position: absolute;
     z-index: 1;
-    top: 1.2rem;
-    inset-inline-start: .6rem;
+    top: 15px;
+    inset-inline-start: .45rem;
     padding: 0 .2rem;
     margin: 0;
     transform: translateY(-50%);
     background: var(--sp-surface);
     color: var(--sp-muted);
-    font-size: .87rem;
+    font-size: .82rem;
     pointer-events: none;
 }
 .compact-floating-field .form-select ~ .form-label,
@@ -20,10 +21,33 @@
     font-size: .72rem;
 }
 .compact-floating-field .form-control:placeholder-shown:not(:focus)::placeholder { opacity: 0; }
-.compact-floating-field .form-select { padding-inline-end: 2.25rem; }
+[data-admin-shell] select:not([multiple]):not([size]) {
+    height: var(--sp-control-height);
+    padding-inline-end: 24px;
+    font-size: var(--sp-control-font);
+    line-height: 1.35;
+    background-position: right 6px center;
+    background-size: 12px 9px;
+}
+
+[data-admin-shell] select[multiple] {
+    min-height: 58px;
+    padding: 2px 5px;
+    font-size: .8rem;
+    line-height: 1.2;
+}
+
+[data-admin-shell] :is(.sp-button, .sp-tool, .btn, .sp-content button:not(.filter-dropdown-option)) {
+    min-height: var(--sp-control-height);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: var(--sp-control-font);
+    line-height: 1.35;
+}
+
+[data-admin-shell] .sp-tool { min-width: var(--sp-control-height); }
 .field-validation-error, .filter-dropdown-status { display: block; font-size: .8rem; margin-top: .2rem; }
-.field-validation-error { color: #aa2c42; }
-.sp-dark .field-validation-error { color: #ffb1b9; }
+.field-validation-error { color: var(--sp-danger); }
 .field-validation-error:empty, .filter-dropdown-status:empty { display: none; }
 .form-control.is-invalid, .form-select.is-invalid { border-color: #aa2c42; }
 .compact-range-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: center; }
@@ -50,7 +74,6 @@
 .reusable-data-table .table { --bs-table-bg: var(--sp-surface); --bs-table-color: var(--sp-text); --bs-table-border-color: var(--sp-line); }
 .sp-dark .modal-content, .sp-dark .toast { color: var(--sp-text); background: var(--sp-surface); }
 .sp-dark .form-control, .sp-dark .form-select { color: var(--sp-text); background-color: var(--sp-surface); }
-.sp-dark .btn-close { filter: invert(1); }
 
 @media (max-width: 480px) {
     .compact-range-fields { grid-template-columns: minmax(0, 1fr); }

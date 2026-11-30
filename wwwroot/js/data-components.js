@@ -298,7 +298,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('[data-data-table]').forEach(initialize);
 
-        document.querySelectorAll('[data-api-entity-form]').forEach(form => {
+        document.querySelectorAll('[data-api-entity-form]:not([data-api-entity-form="false"])').forEach(form => {
             const panel = form.closest('.panel-card');
             const message = form.querySelector('[role="status"]');
             const idField = form.elements.namedItem(form.dataset.idField);

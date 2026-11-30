@@ -33,59 +33,59 @@
         <section class="sp-panel">
             <h2>Tạo preset</h2>
             <form method="post" asp-action="AddPreset" class="sp-fields">
-                <p><label asp-for="Preset.Name">Tên preset</label> <input asp-for="Preset.Name" required /></p>
-                <p>
+                <admin-field><label asp-for="Preset.Name">Tên preset</label> <input admin-control asp-for="Preset.Name" required /></admin-field>
+                <admin-field>
                     <label asp-for="Preset.GroupId">Nhóm tài khoản</label>
-                    <select asp-for="Preset.GroupId">
+                    <select admin-control asp-for="Preset.GroupId">
                         <option value="">Chọn nhóm</option>
                         @foreach (var group in Model.Groups)
                         {
                             <option value="@group.Id">@group.Name</option>
                         }
                     </select>
-                </p>
-                <p>
+                </admin-field>
+                <admin-field>
                     <label asp-for="Preset.AccountIds">Tài khoản riêng</label>
-                    <select asp-for="Preset.AccountIds" multiple>
+                    <select admin-control asp-for="Preset.AccountIds" multiple>
                         @foreach (var account in Model.Accounts)
                         {
                             <option value="@account.Id">@account.AccountName · @account.Platform.PlatformName</option>
                         }
                     </select>
-                </p>
-                <p class="sp-checks"><label><input asp-for="Preset.AutoPublish" /> Tự động đăng</label></p>
-                <p>
+                </admin-field>
+                <admin-field class="sp-checks"><label><input admin-control asp-for="Preset.AutoPublish" /> Tự động đăng</label></admin-field>
+                <admin-field>
                     <label asp-for="Preset.Timing">Thời điểm đăng</label>
-                    <select asp-for="Preset.Timing">
+                    <select admin-control asp-for="Preset.Timing">
                         <option value="@PublishingTiming.OnCompletion">Khi hoàn thành</option>
                         <option value="@PublishingTiming.Scheduled">Theo lịch</option>
                     </select>
-                </p>
-                <p class="sp-checks"><label><input asp-for="Preset.RequireApproval" /> Yêu cầu duyệt</label></p>
-                <p><label asp-for="Preset.DailyPostLimit">Số bài tối đa mỗi ngày</label> <input asp-for="Preset.DailyPostLimit" /></p>
-                <p><label asp-for="Preset.MinimumIntervalMinutes">Số phút cách nhau tối thiểu</label> <input asp-for="Preset.MinimumIntervalMinutes" /></p>
-                <p><label asp-for="Preset.WindowStart">Bắt đầu khung giờ</label> <input asp-for="Preset.WindowStart" type="time" /></p>
-                <p><label asp-for="Preset.WindowEnd">Kết thúc khung giờ</label> <input asp-for="Preset.WindowEnd" type="time" /></p>
-                <p><label asp-for="Preset.TimeZone">Múi giờ</label> <input asp-for="Preset.TimeZone" required /></p>
-                <p><label asp-for="Preset.RetryLimit">Số lần thử lại</label> <input asp-for="Preset.RetryLimit" /></p>
-                <p>
+                </admin-field>
+                <admin-field class="sp-checks"><label><input admin-control asp-for="Preset.RequireApproval" /> Yêu cầu duyệt</label></admin-field>
+                <admin-field><label asp-for="Preset.DailyPostLimit">Số bài tối đa mỗi ngày</label> <input admin-control asp-for="Preset.DailyPostLimit" /></admin-field>
+                <admin-field><label asp-for="Preset.MinimumIntervalMinutes">Số phút cách nhau tối thiểu</label> <input admin-control asp-for="Preset.MinimumIntervalMinutes" /></admin-field>
+                <admin-field><label asp-for="Preset.WindowStart">Bắt đầu khung giờ</label> <input admin-control asp-for="Preset.WindowStart" type="time" /></admin-field>
+                <admin-field><label asp-for="Preset.WindowEnd">Kết thúc khung giờ</label> <input admin-control asp-for="Preset.WindowEnd" type="time" /></admin-field>
+                <admin-field><label asp-for="Preset.TimeZone">Múi giờ</label> <input admin-control asp-for="Preset.TimeZone" required /></admin-field>
+                <admin-field><label asp-for="Preset.RetryLimit">Số lần thử lại</label> <input admin-control asp-for="Preset.RetryLimit" /></admin-field>
+                <admin-field>
                     <label asp-for="Preset.Privacy">Quyền riêng tư mong muốn</label>
-                    <select asp-for="Preset.Privacy">
+                    <select admin-control asp-for="Preset.Privacy">
                         <option value="private">Riêng tư</option>
                         <option value="unlisted">Không công khai</option>
                         <option value="public">Công khai</option>
                     </select>
-                </p>
-                <p class="sp-checks"><label><input asp-for="Preset.CommercialDisclosure" /> Khai báo nội dung thương mại</label></p>
-                <p class="sp-checks"><label><input asp-for="Preset.AIContentDisclosure" /> Khai báo nội dung AI</label></p>
-                <p class="sp-checks"><label><input asp-for="Preset.CollectAnalytics" /> Thu thập thống kê</label></p>
+                </admin-field>
+                <admin-field class="sp-checks"><label><input admin-control asp-for="Preset.CommercialDisclosure" /> Khai báo nội dung thương mại</label></admin-field>
+                <admin-field class="sp-checks"><label><input admin-control asp-for="Preset.AIContentDisclosure" /> Khai báo nội dung AI</label></admin-field>
+                <admin-field class="sp-checks"><label><input admin-control asp-for="Preset.CollectAnalytics" /> Thu thập thống kê</label></admin-field>
                 @foreach (var platform in Model.Platforms)
                 {
                     Model.Preset.Captions.TryGetValue(platform.Id, out var caption);
-                    <p class="sp-wide">
+                    <admin-field class="sp-wide">
                         <label for="caption-@platform.Id">Caption @platform.PlatformName</label>
-                        <textarea id="caption-@platform.Id" name="Preset.Captions[@platform.Id]" maxlength="5000">@caption</textarea>
-                    </p>
+                        <textarea admin-control id="caption-@platform.Id" name="Preset.Captions[@platform.Id]" maxlength="5000">@caption</textarea>
+                    </admin-field>
                 }
                 <button type="submit">Lưu preset</button>
             </form>
@@ -114,16 +114,16 @@
         <section class="sp-panel">
             <h2>Tạo nhóm</h2>
             <form method="post" asp-action="AddGroup" class="sp-stack">
-                <p class="sp-field"><label asp-for="Group.Name">Tên nhóm</label> <input asp-for="Group.Name" required /></p>
-                <p class="sp-field">
+                <admin-field><label asp-for="Group.Name">Tên nhóm</label> <input admin-control asp-for="Group.Name" required /></admin-field>
+                <admin-field>
                     <label asp-for="Group.AccountIds">Tài khoản trong nhóm</label>
-                    <select asp-for="Group.AccountIds" multiple required>
+                    <select admin-control asp-for="Group.AccountIds" multiple required>
                         @foreach (var account in Model.Accounts)
                         {
                             <option value="@account.Id">@account.AccountName · @account.Platform.PlatformName</option>
                         }
                     </select>
-                </p>
+                </admin-field>
                 <button type="submit">Tạo nhóm</button>
             </form>
         </section>

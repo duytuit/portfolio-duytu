@@ -8,7 +8,7 @@ namespace PortfolioMvc.Infrastructure.Persistence.Repositories;
 
 public sealed class SocialPlatformRepository
 {
-    private const string CatalogKey = "social:platforms:v1";
+    private const string CatalogKey = "social:platforms:v2";
     private readonly IBaseRepository<SocialPlatform> _platforms;
     private readonly SocialPublishingDb _db;
     private readonly SqlHelpers _sql;
@@ -25,7 +25,7 @@ public sealed class SocialPlatformRepository
 
     public Task<List<SocialPlatformSummary>> GetCatalogAsync(CancellationToken ct) =>
         _cache.GetOrCreateAsync(CatalogKey, TimeSpan.FromSeconds(30), token =>
-            _sql.QueryAsync("SELECT [Id], [PlatformName], [IsActive] FROM [social].[SocialPlatforms] ORDER BY [PlatformName], [Id]",
+            _sql.QueryAsync("SELECT [Id], [PlatformName], [IsActive] FROM [dbo].[SocialPlatforms] ORDER BY [PlatformName], [Id]",
                 row => new SocialPlatformSummary(row.GetInt32(0), row.GetString(1), row.GetBoolean(2)), token), ct);
 
     public async Task<bool> SetActiveAsync(int id, bool active, CancellationToken ct)

@@ -35,6 +35,7 @@
 
     function renderAppearance() {
         document.documentElement.classList.toggle("sp-dark", dark);
+        document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
         document.documentElement.style.setProperty("--sp-font-size", size + "px");
         if (theme) {
             theme.setAttribute("aria-pressed", String(dark));

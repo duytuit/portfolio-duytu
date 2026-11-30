@@ -10,6 +10,7 @@
   <Content Update="web.config">
     <CopyToPublishDirectory>Always</CopyToPublishDirectory>
   </Content>
+  <None Update="Modules\SocialPublishing\Sql\CreateSocialPublishing.sql" CopyToPublishDirectory="PreserveNewest" />
   <Content Remove="App_Data\**\*" />
   <None Remove="App_Data\**\*" />
   <Content Remove="publish\**\*" />

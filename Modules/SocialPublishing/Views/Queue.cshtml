@@ -30,37 +30,49 @@
     <section class="sp-panel">
         <h2>Tạo tác vụ</h2>
         <form method="post" asp-action="Create" class="sp-fields">
-            <p><label asp-for="Input.VideoId">Video hoàn thành</label><select asp-for="Input.VideoId" required>
+            <admin-field><label asp-for="Input.VideoId">Video hoàn thành</label><select admin-control asp-for="Input.VideoId" required>
                 <option value="">Chọn video</option>
                 @foreach (var video in Model.Videos)
                 {
                     <option value="@video.Id">@video.Title</option>
                 }
-            </select></p>
-            <p><label asp-for="Input.PresetId">Preset</label><select asp-for="Input.PresetId">
+            </select></admin-field>
+            <admin-field><label asp-for="Input.PresetId">Preset</label><select admin-control asp-for="Input.PresetId">
                 <option value="">Chọn preset</option>
                 @foreach (var preset in Model.Presets)
                 {
                     <option value="@preset.Id">@preset.Name</option>
                 }
-            </select></p>
-            <p class="sp-wide"><label asp-for="Input.AccountIds">Tài khoản đích bổ sung</label><select asp-for="Input.AccountIds" multiple>
+            </select></admin-field>
+            <admin-field class="sp-wide"><label asp-for="Input.AccountIds">Tài khoản đích bổ sung</label><select admin-control asp-for="Input.AccountIds" multiple>
                 @foreach (var account in Model.Accounts.Where(x => x.IsActive && x.Platform.IsActive))
                 {
                     <option value="@account.Id">@account.AccountName · @account.Platform.PlatformName</option>
                 }
-            </select></p>
-            <p class="sp-wide"><label asp-for="Input.Caption">Caption và hashtag</label><textarea asp-for="Input.Caption" maxlength="5000" placeholder="Để trống để dùng caption của preset"></textarea></p>
-            <p><label asp-for="Input.ScheduledLocal">Ngày giờ bàn giao</label><input asp-for="Input.ScheduledLocal" type="datetime-local" min="2000-01-01T00:00" max="2099-12-31T23:59" /></p>
-            <p><label><input asp-for="Input.RequireApproval" /> Yêu cầu duyệt</label></p>
+            </select></admin-field>
+            <admin-field class="sp-wide"><label asp-for="Input.Caption">Caption và hashtag</label><textarea admin-control asp-for="Input.Caption" maxlength="5000" placeholder="Để trống để dùng caption của preset"></textarea></admin-field>
+            @await Html.PartialAsync("_CompactInput", new CompactInputModel
+            {
+                Id = "Input_ScheduledLocal", Name = "Input.ScheduledLocal", Label = "Ngày giờ bàn giao",
+                Type = "datetime-local", Value = Model.Input.ScheduledLocal?.ToString("yyyy-MM-ddTHH:mm"),
+                Min = "2000-01-01T00:00", Max = "2099-12-31T23:59"
+            })
+            <admin-field><label><input admin-control asp-for="Input.RequireApproval" /> Yêu cầu duyệt</label></admin-field>
             <div class="sp-wide"><button type="submit">Tạo tác vụ</button></div>
         </form>
     </section>
     <section class="sp-panel">
         <h2>Video hoàn thành</h2>
         <form method="post" asp-action="Upload" enctype="multipart/form-data" class="sp-stack">
-            <p class="sp-field"><label for="upload-title">Tiêu đề</label><input id="upload-title" name="title" maxlength="150" required /></p>
-            <p class="sp-field"><label for="upload-file">Video MP4 · tối đa 100 MB</label><input id="upload-file" name="video" type="file" accept="video/mp4,.mp4" required /></p>
+            @await Html.PartialAsync("_CompactInput", new CompactInputModel
+            {
+                Id = "upload-title", Name = "title", Label = "Tiêu đề", MaxLength = 150, Required = true
+            })
+            @await Html.PartialAsync("_CompactInput", new CompactInputModel
+            {
+                Id = "upload-file", Name = "video", Label = "Video MP4 · tối đa 100 MB",
+                Type = "file", Accept = "video/mp4,.mp4", Required = true
+            })
             <button type="submit">Tải video lên</button>
         </form>
         @foreach (var video in Model.Videos.Take(10))
@@ -83,40 +95,43 @@
         </nav>
     </div>
     <form method="get" asp-action="Index" class="sp-fields">
-        <p><label for="calendar-date">Ngày</label><input id="calendar-date" name="date" type="date" value="@date" /></p>
-        <p><label for="calendar-period">Chế độ xem</label><select id="calendar-period" name="period">
+        @await Html.PartialAsync("_DatePicker", new CompactInputModel
+        {
+            Id = "calendar-date", Name = "date", Label = "Ngày", Value = date
+        })
+        <admin-field><label for="calendar-period">Chế độ xem</label><select admin-control id="calendar-period" name="period">
             <option value="day" selected="@(Model.Period == "day")">Ngày</option>
             <option value="week" selected="@(Model.Period == "week")">Tuần</option>
             <option value="month" selected="@(Model.Period == "month")">Tháng</option>
-        </select></p>
-        <p><label for="platform-filter">Nền tảng</label><select id="platform-filter" name="platformId">
+        </select></admin-field>
+        <admin-field><label for="platform-filter">Nền tảng</label><select admin-control id="platform-filter" name="platformId">
             <option value="">Tất cả</option>
             @foreach (var platform in Model.Accounts.Select(x => x.Platform).DistinctBy(x => x.Id))
             {
                 <option value="@platform.Id" selected="@(Model.PlatformId == platform.Id)">@platform.PlatformName</option>
             }
-        </select></p>
-        <p><label for="account-filter">Tài khoản</label><select id="account-filter" name="accountId">
+        </select></admin-field>
+        <admin-field><label for="account-filter">Tài khoản</label><select admin-control id="account-filter" name="accountId">
             <option value="">Tất cả</option>
             @foreach (var account in Model.Accounts)
             {
                 <option value="@account.Id" selected="@(Model.AccountId == account.Id)">@account.AccountName · @account.Platform.PlatformName</option>
             }
-        </select></p>
-        <p><label for="group-filter">Nhóm</label><select id="group-filter" name="groupId">
+        </select></admin-field>
+        <admin-field><label for="group-filter">Nhóm</label><select admin-control id="group-filter" name="groupId">
             <option value="">Tất cả</option>
             @foreach (var group in Model.Groups)
             {
                 <option value="@group.Id" selected="@(Model.GroupId == group.Id)">@group.Name</option>
             }
-        </select></p>
-        <p><label for="status-filter">Trạng thái</label><select id="status-filter" name="status">
+        </select></admin-field>
+        <admin-field><label for="status-filter">Trạng thái</label><select admin-control id="status-filter" name="status">
             <option value="">Tất cả</option>
             @foreach (var status in Enum.GetValues<PublishingJobStatus>())
             {
                 <option value="@status" selected="@(Model.Status == status)">@StatusLabel(status)</option>
             }
-        </select></p>
+        </select></admin-field>
         <div class="sp-wide"><button type="submit">Lọc lịch</button></div>
     </form>
     @if (Model.Jobs.Count == 0)
@@ -142,8 +157,10 @@
                         · <a asp-action="VideoFile" asp-route-id="@job.VideoId" asp-route-download="true">Tải video</a></p>
                     @if (!string.IsNullOrEmpty(job.Caption))
                     {
-                        <label for="caption-@job.Id">Caption và hashtag</label>
-                        <textarea id="caption-@job.Id" readonly>@job.Caption</textarea>
+                        <admin-field>
+                            <label for="caption-@job.Id">Caption và hashtag</label>
+                            <textarea admin-control id="caption-@job.Id" readonly>@job.Caption</textarea>
+                        </admin-field>
                         <div><button class="sp-secondary" type="button" data-copy-caption="caption-@job.Id">Copy caption</button></div>
                     }
                     @if (status == PublishingJobStatus.WaitingForApproval && canApprove)
@@ -154,14 +171,22 @@
                     {
                         <p><a href="@publishingPage" target="_blank" rel="noopener noreferrer">Mở nền tảng</a></p>
                         <form method="post" asp-action="Change" asp-route-id="@job.Id" asp-route-date="@date" asp-route-period="@Model.Period" class="sp-fields">
-                            <p><label for="post-url-@job.Id">URL bài đăng</label><input id="post-url-@job.Id" type="url" name="url" maxlength="1000" required /></p>
+                            @await Html.PartialAsync("_CompactInput", new CompactInputModel
+                            {
+                                Id = $"post-url-{job.Id}", Name = "url", Label = "URL bài đăng",
+                                Type = "url", MaxLength = 1000, Required = true
+                            })
                             <div><button type="submit" name="change" value="confirm">Xác nhận đã đăng</button></div>
                         </form>
                     }
                     @if (status is not (PublishingJobStatus.Published or PublishingJobStatus.Cancelled))
                     {
                         <form method="post" asp-action="Change" asp-route-id="@job.Id" asp-route-date="@date" asp-route-period="@Model.Period" class="sp-fields">
-                            <p><label for="new-date-@job.Id">Đổi ngày giờ</label><input id="new-date-@job.Id" type="datetime-local" name="local" value="@scheduled.ToString("yyyy-MM-ddTHH:mm")" required /></p>
+                            @await Html.PartialAsync("_CompactInput", new CompactInputModel
+                            {
+                                Id = $"new-date-{job.Id}", Name = "local", Label = "Đổi ngày giờ",
+                                Type = "datetime-local", Value = scheduled.ToString("yyyy-MM-ddTHH:mm"), Required = true
+                            })
                             <div><button class="sp-secondary" type="submit" name="change" value="reschedule">Đổi lịch</button></div>
                         </form>
                         <form method="post" asp-action="Change" asp-route-id="@job.Id" asp-route-date="@date" asp-route-period="@Model.Period">

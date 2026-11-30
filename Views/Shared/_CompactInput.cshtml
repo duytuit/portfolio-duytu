@@ -1,15 +1,21 @@
 @model PortfolioMvc.ViewModels.CompactInputModel
 @{
     var validationId = $"{Model.Id}-validation";
+    var value = Model.Type is "password" or "file" ? null
+        : ViewData.ModelState.TryGetValue(Model.Name, out var entry) ? entry.AttemptedValue : Model.Value;
 }
 <div class="compact-field compact-floating-field" data-floating-field>
     <input id="@Model.Id"
            name="@Model.Name"
            type="@Model.Type"
-           value="@Model.Value"
+           value="@value"
            placeholder="@(string.IsNullOrWhiteSpace(Model.Placeholder) ? " " : Model.Placeholder)"
            autocomplete="@Model.Autocomplete"
+           minlength="@Model.MinLength"
            maxlength="@Model.MaxLength"
+           min="@Model.Min"
+           max="@Model.Max"
+           accept="@Model.Accept"
            class="form-control @Model.CssClass"
            aria-describedby="@validationId"
            data-inline-validation

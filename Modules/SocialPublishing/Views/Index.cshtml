@@ -68,29 +68,34 @@
             </div>
         </section>
     </div>
-    <section class="sp-panel" id="add-account">
-        <h2>Thêm tài khoản thủ công</h2>
-        <form method="post" asp-action="AddAccount" class="sp-fields">
-            <div asp-validation-summary="All" role="alert"></div>
-            <p>
-                <label asp-for="Input.PlatformId">Nền tảng</label>
-                <select asp-for="Input.PlatformId" required>
-                    <option value="">Chọn nền tảng</option>
-                    @foreach (var platform in Model.Platforms.Where(x => x.IsActive))
-                    {
-                        <option value="@platform.Id">@platform.PlatformName</option>
-                    }
-                </select>
-            </p>
-            <p><label asp-for="Input.AccountName">Tên hiển thị</label> <input asp-for="Input.AccountName" required /></p>
-            <p><label asp-for="Input.Username">Tên người dùng</label> <input asp-for="Input.Username" required /></p>
-            <p><label asp-for="Input.AccountType">Loại tài khoản</label> <input asp-for="Input.AccountType" /></p>
-            <p><label asp-for="Input.PageId">ID Fanpage</label> <input asp-for="Input.PageId" /></p>
-            <p><label asp-for="Input.ChannelId">ID kênh</label> <input asp-for="Input.ChannelId" /></p>
-            <p><label asp-for="Input.DailyPostLimit">Giới hạn bài mỗi ngày</label> <input asp-for="Input.DailyPostLimit" min="1" max="1000" /></p>
-            <p><label asp-for="Input.MaxConcurrentJobs">Tác vụ đồng thời tối đa</label> <input asp-for="Input.MaxConcurrentJobs" min="1" max="50" /></p>
-            <p><label asp-for="Input.Priority">Ưu tiên</label> <input asp-for="Input.Priority" min="0" max="1000" /></p>
-            <button type="submit">Thêm tài khoản</button>
-        </form>
-    </section>
+    @await Html.PartialAsync("_EntityForm", new EntityFormModel
+    {
+        Id = "add-account-form",
+        PanelId = "add-account",
+        Title = "Thêm tài khoản thủ công",
+        Endpoint = Url.Action("AddAccount", "SocialPublishing"),
+        UseAjax = false,
+        FormCssClass = "sp-fields",
+        InsertButtonText = "Thêm tài khoản",
+        Fields = new[]
+        {
+            new EntityFormFieldModel
+            {
+                Id = "Input_PlatformId", Name = "Input.PlatformId", Label = "Nền tảng", Type = "select",
+                Value = Model.Input.PlatformId > 0 ? Model.Input.PlatformId.ToString() : "",
+                Required = true,
+                Options = new[] { new CompactSelectOption { Value = "", Text = "Chọn nền tảng" } }
+                    .Concat(Model.Platforms.Where(x => x.IsActive)
+                        .Select(x => new CompactSelectOption { Value = x.Id.ToString(), Text = x.PlatformName }))
+            },
+            new EntityFormFieldModel { Id = "Input_AccountName", Name = "Input.AccountName", Label = "Tên hiển thị", Value = Model.Input.AccountName, Required = true, MaxLength = 100 },
+            new EntityFormFieldModel { Id = "Input_Username", Name = "Input.Username", Label = "Tên người dùng", Value = Model.Input.Username, Required = true, MaxLength = 100 },
+            new EntityFormFieldModel { Id = "Input_AccountType", Name = "Input.AccountType", Label = "Loại tài khoản", Value = Model.Input.AccountType, MaxLength = 40 },
+            new EntityFormFieldModel { Id = "Input_PageId", Name = "Input.PageId", Label = "ID Fanpage", Value = Model.Input.PageId, MaxLength = 128 },
+            new EntityFormFieldModel { Id = "Input_ChannelId", Name = "Input.ChannelId", Label = "ID kênh", Value = Model.Input.ChannelId, MaxLength = 128 },
+            new EntityFormFieldModel { Id = "Input_DailyPostLimit", Name = "Input.DailyPostLimit", Label = "Giới hạn bài mỗi ngày", Value = Model.Input.DailyPostLimit.ToString(), Type = "number", Min = "1", Max = "1000", Required = true },
+            new EntityFormFieldModel { Id = "Input_MaxConcurrentJobs", Name = "Input.MaxConcurrentJobs", Label = "Tác vụ đồng thời tối đa", Value = Model.Input.MaxConcurrentJobs.ToString(), Type = "number", Min = "1", Max = "50", Required = true },
+            new EntityFormFieldModel { Id = "Input_Priority", Name = "Input.Priority", Label = "Ưu tiên", Value = Model.Input.Priority.ToString(), Type = "number", Min = "0", Max = "1000", Required = true }
+        }
+    })
 </div>

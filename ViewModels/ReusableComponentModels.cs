@@ -34,6 +34,8 @@ namespace PortfolioMvc.ViewModels
         public string? PanelId { get; set; }
         public string? Title { get; set; }
         public string? Endpoint { get; set; }
+        public bool UseAjax { get; set; } = true;
+        public string? FormCssClass { get; set; }
         public string IdFieldName { get; set; } = "__entityId";
         public string EntityKeyField { get; set; } = "id";
         public string InsertTitle { get; set; } = "Thêm mới";
@@ -60,6 +62,9 @@ namespace PortfolioMvc.ViewModels
         public string LabelField { get; set; } = "name";
         public string? DataPath { get; set; }
         public bool Required { get; set; }
+        public int? MaxLength { get; set; }
+        public string? Min { get; set; }
+        public string? Max { get; set; }
         public IEnumerable<CompactSelectOption> Options { get; set; } = new List<CompactSelectOption>();
     }
 }

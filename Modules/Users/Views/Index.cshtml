@@ -7,6 +7,7 @@
 @{
     Layout = "~/Modules/SocialPublishing/Views/_AdminLayout.cshtml";
     ViewData["Title"] = "Người dùng";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 <header class="sp-heading"><h1>Người dùng và phân quyền</h1></header>
 @if (TempData["UserError"] is string error)
@@ -23,35 +24,72 @@
         else
         {
             <div class="sp-table-wrap" tabindex="0" role="region" aria-label="Danh sách người dùng">
-                <table class="sp-table">
-                    <thead><tr><th scope="col">Tên đăng nhập</th><th scope="col">Vai trò và trạng thái</th></tr></thead>
+                <table class="sp-table sp-user-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Tên đăng nhập</th>
+                            <th scope="col">Vai trò</th>
+                            <th scope="col">Trạng thái</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
                     <tbody>
                     @foreach (var row in Model.Items)
                     {
+                        var ownAccount = currentUserId == row.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        var pending = row.Role == AdminUser.Pending;
+                        var roleLabel = row.Role switch
+                        {
+                            AdminUser.SuperAdmin => "SuperAdmin",
+                            AdminUser.Administrator => "Quản trị viên",
+                            AdminUser.Editor => "Biên tập viên",
+                            _ => "Chưa cấp quyền"
+                        };
                         <tr>
-                            <td>@row.Username</td>
                             <td>
-                                @if (row.Role == AdminUser.SuperAdmin)
+                                <strong>@row.Username</strong>
+                                @if (ownAccount)
                                 {
-                                    <span>SuperAdmin · Toàn quyền</span>
+                                    <small>Tài khoản của bạn</small>
                                 }
-                                else if (User.FindFirstValue(ClaimTypes.NameIdentifier) == row.Id.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                            </td>
+                            <td><span class="sp-badge">@roleLabel</span></td>
+                            <td>
+                                <span class="sp-badge @(pending ? "is-pending" : row.IsActive ? "is-active" : "")">
+                                    @(pending ? "Chờ kích hoạt" : row.IsActive ? "Đang bật" : "Đã tắt")
+                                </span>
+                            </td>
+                            <td>
+                                @if (row.Role == AdminUser.SuperAdmin || ownAccount)
                                 {
-                                    <span>Quản trị viên · Tài khoản của bạn</span>
+                                    <small>—</small>
                                 }
                                 else
                                 {
-                                    <form method="post" asp-action="Update" asp-route-id="@row.Id" class="sp-stack">
-                                        <select name="role" aria-label="Vai trò của @row.Username">
-                                            <option value="@AdminUser.Administrator" selected="@(row.Role == AdminUser.Administrator)">Quản trị viên</option>
-                                            <option value="@AdminUser.Editor" selected="@(row.Role == AdminUser.Editor)">Biên tập viên</option>
-                                        </select>
-                                        <select name="active" aria-label="Trạng thái của @row.Username">
-                                            <option value="true" selected="@row.IsActive">Đang bật</option>
-                                            <option value="false" selected="@(!row.IsActive)">Đã tắt</option>
-                                        </select>
-                                        <button class="sp-secondary" type="submit">Lưu thay đổi</button>
-                                    </form>
+                                    <details class="sp-user-actions">
+                                        <summary aria-label="Chỉnh sửa @row.Username">Chỉnh sửa</summary>
+                                        <form method="post" asp-action="Update" asp-route-id="@row.Id" class="sp-stack">
+                                            <admin-field>
+                                                <label for="role-@row.Id">Vai trò</label>
+                                                <select admin-control id="role-@row.Id" name="role" required>
+                                                    @if (pending)
+                                                    {
+                                                        <option value="" selected disabled>Chọn vai trò</option>
+                                                    }
+                                                    <option value="@AdminUser.Administrator" selected="@(row.Role == AdminUser.Administrator)">Quản trị viên</option>
+                                                    <option value="@AdminUser.Editor" selected="@(row.Role == AdminUser.Editor)">Biên tập viên</option>
+                                                </select>
+                                            </admin-field>
+                                            <admin-field>
+                                                <label for="active-@row.Id">Trạng thái</label>
+                                                <select admin-control id="active-@row.Id" name="active">
+                                                    <option value="true" selected="@row.IsActive">Đang bật</option>
+                                                    <option value="false" selected="@(!row.IsActive)">Đã tắt</option>
+                                                </select>
+                                            </admin-field>
+                                            <button class="sp-secondary" type="submit">Lưu thay đổi</button>
+                                        </form>
+                                    </details>
                                 }
                             </td>
                         </tr>
@@ -78,8 +116,8 @@
     <section class="sp-panel">
         <h2>Tạo người dùng</h2>
         <form method="post" asp-action="Create" class="sp-stack">
-            <p class="sp-field"><label for="username">Tên đăng nhập</label><input id="username" name="Username" required pattern="[a-zA-Z0-9._\-]{3,64}" autocomplete="off" /></p>
-            <p class="sp-field"><label for="password">Mật khẩu</label><input id="password" name="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></p>
+            <admin-field><label for="username">Tên đăng nhập</label><input admin-control id="username" name="Username" required pattern="[a-zA-Z0-9._\-]{3,64}" autocomplete="off" /></admin-field>
+            <admin-field><label for="password">Mật khẩu</label><input admin-control id="password" name="Password" type="password" required minlength="12" maxlength="128" autocomplete="new-password" /></admin-field>
             @await Html.PartialAsync("_CompactSelect", new CompactSelectModel
             {
                 Id = "role",

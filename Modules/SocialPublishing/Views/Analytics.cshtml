@@ -10,14 +10,14 @@
     <form method="post" asp-action="Add" asp-route-jobId="@Model.Job.Id" class="sp-fields">
         <input type="hidden" asp-for="Input.JobId" />
         <div asp-validation-summary="All" role="alert"></div>
-        <p class="sp-wide"><label asp-for="Input.Source">Nguồn số liệu</label><input asp-for="Input.Source" maxlength="250" required /></p>
-        <p><label asp-for="Input.Views">Lượt xem</label><input asp-for="Input.Views" min="0" /></p>
-        <p><label asp-for="Input.Likes">Lượt thích</label><input asp-for="Input.Likes" min="0" /></p>
-        <p><label asp-for="Input.Comments">Bình luận</label><input asp-for="Input.Comments" min="0" /></p>
-        <p><label asp-for="Input.Shares">Chia sẻ</label><input asp-for="Input.Shares" min="0" /></p>
-        <p><label asp-for="Input.Saves">Lượt lưu</label><input asp-for="Input.Saves" min="0" /></p>
-        <p><label asp-for="Input.Clicks">Lượt nhấp</label><input asp-for="Input.Clicks" min="0" /></p>
-        <p><label asp-for="Input.Orders">Đơn hàng</label><input asp-for="Input.Orders" min="0" /></p>
+        <admin-field class="sp-wide"><label asp-for="Input.Source">Nguồn số liệu</label><input admin-control asp-for="Input.Source" maxlength="250" required /></admin-field>
+        <admin-field><label asp-for="Input.Views">Lượt xem</label><input admin-control asp-for="Input.Views" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Likes">Lượt thích</label><input admin-control asp-for="Input.Likes" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Comments">Bình luận</label><input admin-control asp-for="Input.Comments" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Shares">Chia sẻ</label><input admin-control asp-for="Input.Shares" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Saves">Lượt lưu</label><input admin-control asp-for="Input.Saves" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Clicks">Lượt nhấp</label><input admin-control asp-for="Input.Clicks" min="0" /></admin-field>
+        <admin-field><label asp-for="Input.Orders">Đơn hàng</label><input admin-control asp-for="Input.Orders" min="0" /></admin-field>
         <div class="sp-wide"><button type="submit">Lưu số liệu</button></div>
     </form>
 </section>

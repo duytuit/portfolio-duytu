@@ -68,7 +68,7 @@ public sealed class SocialPublishingController : Controller
         else if (ModelState.IsValid && input.Username is not null && input.Password is not null)
         {
             var user = await users.FindByUsernameAsync(input.Username, ct);
-            if (user is { IsActive: true } &&
+            if (user is { IsActive: true, Role: AdminUser.SuperAdmin or AdminUser.Administrator or AdminUser.Editor } &&
                 hasher.VerifyHashedPassword(user, user.PasswordHash, input.Password) != PasswordVerificationResult.Failed)
             {
                 id = user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);

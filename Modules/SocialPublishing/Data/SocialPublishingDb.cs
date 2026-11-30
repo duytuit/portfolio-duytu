@@ -22,9 +22,14 @@ public sealed class SocialPublishingDb : DbContext
 
     protected override void OnModelCreating(ModelBuilder model)
     {
-        model.HasDefaultSchema("social");
+        model.HasDefaultSchema("dbo");
         model.Entity<AdminUser>().ToTable("AdminUsers", "dbo");
         model.Entity<AdminUser>().HasIndex(x => x.NormalizedUsername).IsUnique();
+        model.Entity<PublishingVideo>().ToTable("PublishingVideos", "dbo");
+        model.Entity<PublishingVideo>().Property(x => x.CreatedAt)
+            .HasColumnName("created_at").HasDefaultValueSql("SYSUTCDATETIME()");
+        model.Entity<PublishingJob>().ToTable("PublishingJobs", "dbo");
+        model.Entity<SocialAnalyticsSnapshot>().ToTable("SocialAnalyticsSnapshots", "dbo");
         model.Entity<PublishingVideo>().HasIndex(x => x.Sha256).IsUnique();
         model.Entity<PublishingJob>().HasIndex(x => new { x.VideoId, x.AccountId }).IsUnique();
         model.Entity<PublishingJob>().HasIndex(x => new { x.Status, x.ScheduledAt });

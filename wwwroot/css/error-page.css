@@ -1,0 +1,35 @@
+:root {
+    color-scheme: light dark;
+    --error-bg: #edf3f7;
+    --error-panel: #fff;
+    --error-text: #192940;
+    --error-muted: #53657a;
+    --error-border: #d9e3ee;
+    --error-accent: #135f70;
+    --error-link: #fff;
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --error-bg: #121b28;
+        --error-panel: #1c2939;
+        --error-text: #eaf1f8;
+        --error-muted: #b0c1d3;
+        --error-border: #3b4c60;
+        --error-accent: #9acbbb;
+        --error-link: #132b2a;
+    }
+}
+
+* { box-sizing: border-box; }
+body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 16px; background: var(--error-bg); color: var(--error-text); }
+.error-card { width: min(100%, 34rem); padding: clamp(20px, 5vw, 36px); background: var(--error-panel); border: 1px solid var(--error-border); border-radius: 14px; }
+.error-card img { display: block; border-radius: 8px; background: #edf4ff; }
+.error-card h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 2.25rem); line-height: 1.2; }
+.error-card p { color: var(--error-muted); margin: 8px 0 0; }
+.error-card .error-code { margin: 16px 0 4px; color: var(--error-accent); font-size: 1.1rem; font-weight: 750; }
+.error-card nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 22px; }
+.error-card a { color: var(--error-accent); font-weight: 650; }
+.error-card a:focus-visible { outline: 3px solid var(--error-accent); outline-offset: 3px; }
+.error-card .error-home { padding: 7px 13px; border-radius: 7px; background: var(--error-accent); color: var(--error-link); text-decoration: none; }

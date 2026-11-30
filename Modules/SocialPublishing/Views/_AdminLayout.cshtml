@@ -34,8 +34,15 @@
                     {
                         var active = item.Controller == controller && (controller != "SocialPublishing"
                             || item.Action == (settings ? "Settings" : "Index"));
-                        <a asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(active ? "page" : null)" title="@item.Title">
-                            <span class="sp-nav-icon" aria-hidden="true">@(item.Controller == "Users" ? "◎" : item.Action == "Settings" ? "≋" : "▦")</span>
+                        var (accent, icon) = (item.Controller, item.Action) switch
+                        {
+                            ("Users", _) => ("amber", "◎"),
+                            ("PublishingQueue", _) => ("mint", "▤"),
+                            (_, "Settings") => ("violet", "≋"),
+                            _ => ("blue", "▦")
+                        };
+                        <a asp-controller="@item.Controller" asp-action="@item.Action" aria-current="@(active ? "page" : null)" title="@item.Title" data-nav-accent="@accent">
+                            <span class="sp-nav-icon" aria-hidden="true">@icon</span>
                             <span class="sp-nav-label">@item.Title</span>
                         </a>
                     }

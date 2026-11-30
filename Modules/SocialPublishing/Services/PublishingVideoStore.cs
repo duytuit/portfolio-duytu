@@ -41,7 +41,7 @@ public sealed class PublishingVideoStore
 
         var video = new PublishingVideo
         {
-            Id = Guid.NewGuid(), Title = title.Trim(), FileSize = file.Length, CreatedAt = DateTimeOffset.UtcNow
+            Id = Guid.NewGuid(), Title = title.Trim(), FileSize = file.Length
         };
         Directory.CreateDirectory(_directory);
         var path = PathFor(video.Id);

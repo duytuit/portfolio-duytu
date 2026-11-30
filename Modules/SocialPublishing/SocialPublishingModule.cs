@@ -1,6 +1,3 @@
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
-using PortfolioMvc.Modules.SocialPublishing.Data;
 using PortfolioMvc.Modules.SocialPublishing.Services;
 
 using PortfolioMvc.Modules.Users;
@@ -27,10 +24,4 @@ public static class SocialPublishingModule
         return services;
     }
 
-    public static async Task WriteSocialPublishingMigrationAsync(this IServiceProvider services)
-    {
-        await using var scope = services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<SocialPublishingDb>();
-        Console.WriteLine(db.GetService<IMigrator>().GenerateScript(options: MigrationsSqlGenerationOptions.Idempotent));
-    }
 }
