@@ -15,6 +15,7 @@ public sealed class AdminController : Controller
         ? RedirectToAction("Index", "Users")
         : RedirectToAction("Index", "SocialPublishing");
 
-    [AllowAnonymous, HttpGet("/admin/login")]
-    public IActionResult Login() => RedirectToAction("Login", "SocialPublishing");
+    [AllowAnonymous, HttpGet("/" + SocialPublishingModule.RoutePrefix + "/login")]
+    public IActionResult LegacyLogin(string? returnUrl) =>
+        RedirectToAction("Login", "SocialPublishing", new { returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
 }

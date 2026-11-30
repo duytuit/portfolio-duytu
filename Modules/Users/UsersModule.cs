@@ -13,6 +13,7 @@ public static class UsersModule
     public const string Scheme = "AdminPortal";
     public const string AdministratorPolicy = "ManageAdminUsers";
     public const string RoutePrefix = "admin/users";
+    public const string LoginPath = "/admin/login";
 
     public static IServiceCollection AddAdminUsers(this IServiceCollection services, IConfiguration configuration)
     {
@@ -20,7 +21,7 @@ public static class UsersModule
         services.AddSingleton<AdminLoginLimiter>();
         services.AddAuthentication().AddCookie(Scheme, options =>
         {
-            options.LoginPath = $"/{SocialPublishing.SocialPublishingModule.RoutePrefix}/login";
+            options.LoginPath = LoginPath;
             options.AccessDeniedPath = $"/{RoutePrefix}/denied";
             options.Cookie.Name = "__Secure-AdminPortal";
             options.Cookie.Path = "/admin";

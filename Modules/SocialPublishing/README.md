@@ -14,7 +14,7 @@ Chạy [CreateSocialPublishing.sql](Sql/CreateSocialPublishing.sql) trong databa
 
 Mở `https://localhost:5001/admin/register` để đăng ký. Mọi tài khoản tự đăng ký đều ở trạng thái chờ cấp quyền và chưa được kích hoạt. Quản trị viên chọn vai trò và bật tài khoản tại `/admin/users`. Nếu chưa có quản trị viên đang hoạt động, đặt `SocialPublishing__AdminAccessKey` rồi dùng mục đăng nhập bằng khóa khởi tạo để cấp quyền cho tài khoản đầu tiên.
 
-SuperAdmin có toàn quyền quản trị. Quản trị viên quản lý người dùng và Social Publishing. Biên tập viên đã kích hoạt có quyền Social Publishing.
+Đăng nhập tại `/admin/login`. SuperAdmin có toàn quyền quản trị. Quản trị viên quản lý người dùng và Social Publishing. Biên tập viên đã kích hoạt có quyền Social Publishing.
 
 ## Lịch đăng và video
 

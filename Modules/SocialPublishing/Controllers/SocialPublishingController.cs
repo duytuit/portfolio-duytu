@@ -34,10 +34,10 @@ public sealed class SocialPublishingController : Controller
         _platforms = platforms;
     }
 
-    [AllowAnonymous, HttpGet("login")]
+    [AllowAnonymous, HttpGet(UsersModule.LoginPath)]
     public IActionResult Login() => Request.IsHttps ? LoginView() : NotFound();
 
-    [AllowAnonymous, HttpPost("login")]
+    [AllowAnonymous, HttpPost(UsersModule.LoginPath)]
     [RequestSizeLimit(8192)]
     public async Task<IActionResult> Login(LoginInput input, [FromServices] AdminUserRepository users,
         [FromServices] IPasswordHasher<AdminUser> hasher, [FromServices] AdminLoginLimiter limiter,
