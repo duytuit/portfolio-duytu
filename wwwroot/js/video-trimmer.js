@@ -6,6 +6,10 @@
         const fileName = uploadForm.querySelector('[data-video-file-name]');
         const fileHint = uploadForm.querySelector('[data-video-file-hint]');
         const cutButton = uploadForm.querySelector('[data-cut-button]');
+        const transcribeButton = uploadForm.querySelector('[data-transcribe]');
+        const transcriptResult = uploadForm.querySelector('[data-transcript-result]');
+        const transcript = uploadForm.querySelector('#video-transcript');
+        const transcriptStatus = uploadForm.querySelector('[data-transcribe-status]');
         const formatBytes = (bytes) => bytes < 1024 * 1024
             ? `${Math.max(1, Math.round(bytes / 1024))} KB`
             : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -18,10 +22,15 @@
                 return;
             }
             fileName.textContent = file.name;
-            fileHint.textContent = `${formatBytes(file.size)} · Sẵn sàng để cắt`;
+            fileHint.textContent = `${formatBytes(file.size)} · Sẵn sàng để xử lý`;
             dropzone.dataset.hasFile = 'true';
         };
         fileInput.addEventListener('change', showFile);
+        fileInput.addEventListener('change', () => {
+            transcriptResult.hidden = true;
+            transcript.value = '';
+            transcriptStatus.textContent = '';
+        });
         ['dragenter', 'dragover'].forEach(eventName => dropzone.addEventListener(eventName, event => {
             event.preventDefault();
             dropzone.classList.add('is-dragging');
@@ -35,7 +44,7 @@
             event.preventDefault();
             dropzone.classList.remove('is-dragging');
             const files = event.dataTransfer && event.dataTransfer.files;
-            if (!files || files.length === 0) return;
+            if (fileInput.disabled || !files || files.length === 0) return;
             try {
                 const transfer = new DataTransfer();
                 transfer.items.add(files[0]);
@@ -45,10 +54,53 @@
                 fileHint.textContent = 'Không thể nhận tệp này. Nhấn “Chọn tệp” để duyệt.';
             }
         });
-        uploadForm.addEventListener('submit', () => {
+        uploadForm.addEventListener('submit', event => {
+            if (fileInput.disabled) {
+                event.preventDefault();
+                return;
+            }
             if (!fileInput.files || fileInput.files.length === 0) return;
             cutButton.disabled = true;
+            transcribeButton.disabled = true;
             cutButton.querySelector('span').textContent = 'Đang xử lý…';
+        });
+
+        transcribeButton.addEventListener('click', async () => {
+            if (!fileInput.reportValidity()) return;
+            const data = new FormData(uploadForm);
+            data.delete('segmentSeconds');
+            fileInput.disabled = cutButton.disabled = transcribeButton.disabled = true;
+            transcriptResult.hidden = true;
+            transcript.value = '';
+            transcriptStatus.textContent = 'Đang chép lời toàn bộ video…';
+            try {
+                const response = await fetch(uploadForm.dataset.transcribeUrl, { method: 'POST', body: data });
+                const result = await response.json().catch(() => null);
+                if (!response.ok || typeof result?.text !== 'string') {
+                    transcriptStatus.textContent = result?.error || 'Không thể chép lời video. Vui lòng thử lại.';
+                    return;
+                }
+                transcript.value = result.text;
+                transcriptResult.hidden = !result.text;
+                transcriptStatus.textContent = result.text ? 'Đã chép lời xong.' : 'Không nhận diện được lời nói trong video.';
+            } catch {
+                transcriptStatus.textContent = 'Mất kết nối khi chép lời. Vui lòng thử lại.';
+            } finally {
+                fileInput.disabled = cutButton.disabled = transcribeButton.disabled = false;
+            }
+        });
+
+        uploadForm.querySelector('[data-copy-transcript]').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(transcript.value);
+                transcriptStatus.textContent = 'Đã sao chép văn bản.';
+            } catch {
+                transcript.focus();
+                transcript.select();
+                transcriptStatus.textContent = document.execCommand('copy')
+                    ? 'Đã sao chép văn bản.'
+                    : 'Văn bản đã được chọn. Nhấn Ctrl+C hoặc ⌘+C để sao chép.';
+            }
         });
     }
 

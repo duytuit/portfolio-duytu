@@ -27,6 +27,8 @@ Mở `http://localhost:5000`. Có thể mở project bằng Visual Studio 2022.
 
 ## Cấu trúc
 
+Trang `/tools/video-trimmer` có nút **Chép lời toàn bộ video** để chuyển lời nói trong từng track âm thanh thành văn bản và nút **Sao chép văn bản** để lấy kết quả. Chức năng chạy Whisper trên máy chủ. Cài `openai-whisper` bằng `python -m pip install openai-whisper` và bảo đảm tài khoản chạy ứng dụng gọi được `whisper` và `ffmpeg` từ PATH. Có thể cấu hình đường dẫn CLI bằng `VideoTrimmer:WhisperPath` và chọn model hoặc đường dẫn tệp model bằng `VideoTrimmer:WhisperModel`. Model mặc định là `small` đa ngôn ngữ và Whisper tải model ở lần đầu nếu bộ nhớ đệm chưa có.
+
 - `Controllers/HomeController.cs`: trang chủ, dịch vụ, dự án và xử lý form.
 - `Models/`: dữ liệu trang và validation form.
 - `Views/Home/`: Razor Views; `Views/Shared/`: layout và partial tương ứng component gốc.

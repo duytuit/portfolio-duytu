@@ -22,7 +22,7 @@
             </div>
         </header>
 
-        <form class="video-tool__upload" asp-controller="VideoTrimmer" asp-action="Cut" method="post" enctype="multipart/form-data">
+        <form class="video-tool__upload" asp-controller="VideoTrimmer" asp-action="Cut" method="post" enctype="multipart/form-data" data-transcribe-url="@Url.Action("Transcribe", "VideoTrimmer")">
             @Html.AntiForgeryToken()
             <div class="video-tool__form-grid">
                 <div class="video-tool__file-field">
@@ -51,6 +51,15 @@
                     <button class="video-tool__button" type="submit" data-cut-button>
                         <span>Cắt video</span><span class="video-tool__button-arrow" aria-hidden="true">↗</span>
                     </button>
+                </div>
+            </div>
+            <div class="video-tool__transcript">
+                <button class="video-tool__button" type="button" data-transcribe>Chép lời toàn bộ video</button>
+                <p role="status" data-transcribe-status></p>
+                <div data-transcript-result hidden>
+                    <label for="video-transcript">Văn bản chép lời</label>
+                    <textarea id="video-transcript" rows="8" readonly></textarea>
+                    <button class="video-tool__button" type="button" data-copy-transcript>Sao chép văn bản</button>
                 </div>
             </div>
             <p class="video-tool__privacy"><span aria-hidden="true">↳</span> Tệp được xử lý riêng tư trên máy chủ và tự dọn sau 24 giờ.</p>

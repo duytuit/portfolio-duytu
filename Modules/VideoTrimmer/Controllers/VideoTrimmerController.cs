@@ -63,6 +63,31 @@ public sealed class VideoTrimmerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpPost("/tools/video-trimmer/transcribe")]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    public async Task<IActionResult> Transcribe(IFormFile? video, CancellationToken cancellationToken)
+    {
+        if (video is null)
+            return BadRequest(new { error = "Vui lòng chọn video để chép lời." });
+
+        try
+        {
+            var text = await service.TranscribeAsync(video, cancellationToken);
+            return Ok(new { text });
+        }
+        catch (InvalidDataException exception)
+        {
+            return BadRequest(new { error = exception.Message });
+        }
+        catch (VideoProcessingException exception)
+        {
+            logger.LogError(exception, "Video transcription failed");
+            return StatusCode(500, new { error = "Không thể chép lời video. Hãy kiểm tra cấu hình FFmpeg và Whisper trên máy chủ hoặc thử lại." });
+        }
+    }
+
     [HttpPost("/tools/video-trimmer/delete")]
     [ValidateAntiForgeryToken]
     public IActionResult Delete([FromForm] string[]? ids)

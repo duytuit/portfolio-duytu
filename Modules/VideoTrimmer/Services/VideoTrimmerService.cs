@@ -65,12 +65,7 @@ public sealed class VideoTrimmerService
     {
         if (segmentSeconds is < 1 or > MaxSegmentSeconds)
             throw new InvalidDataException($"Thời lượng mỗi đoạn phải từ 1 đến {MaxSegmentSeconds} giây.");
-        if (video.Length is <= 0 or > MaxUploadBytes)
-            throw new InvalidDataException("Video phải có dung lượng lớn hơn 0 và không vượt quá 500 MB.");
-
-        var extension = Path.GetExtension(video.FileName);
-        if (!SupportedExtensions.Contains(extension))
-            throw new InvalidDataException("Định dạng hỗ trợ: MP4, MOV, MKV, AVI, WEBM và M4V.");
+        var extension = ValidateVideo(video);
 
         Directory.CreateDirectory(storagePath);
         CleanupExpiredJobs();
@@ -161,21 +156,7 @@ public sealed class VideoTrimmerService
         }
         finally
         {
-            if (Directory.Exists(workDirectory))
-            {
-                try
-                {
-                    Directory.Delete(workDirectory, recursive: true);
-                }
-                catch (IOException exception)
-                {
-                    logger.LogWarning(exception, "Could not remove temporary video workspace {Workspace}", workDirectory);
-                }
-                catch (UnauthorizedAccessException exception)
-                {
-                    logger.LogWarning(exception, "Could not remove temporary video workspace {Workspace}", workDirectory);
-                }
-            }
+            RemoveWorkspace(workDirectory);
         }
     }
 
@@ -226,6 +207,97 @@ public sealed class VideoTrimmerService
         return deleted;
     }
 
+    public async Task<string> TranscribeAsync(IFormFile video, CancellationToken cancellationToken)
+    {
+        var extension = ValidateVideo(video);
+        await encodingSlots.WaitAsync(cancellationToken);
+        var workDirectory = Path.Combine(storagePath, ".work-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(workDirectory);
+            var inputPath = Path.Combine(workDirectory, "source" + extension);
+            await using (var input = new FileStream(inputPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                await video.CopyToAsync(input, cancellationToken);
+
+            var duration = await GetDurationAsync(inputPath, cancellationToken);
+            if (duration <= 0 || duration > MaxVideoDurationSeconds)
+                throw new InvalidDataException("Video phải có thời lượng lớn hơn 0 và không vượt quá 2 giờ.");
+
+            var probe = await RunProcessAsync(options.FfprobePath, workDirectory, new[]
+            {
+                "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                "-of", "csv=p=0", inputPath
+            }, cancellationToken);
+            if (probe.ExitCode != 0)
+                throw new VideoProcessingException("Không đọc được các track âm thanh.", probe.StandardError);
+
+            var tracks = probe.StandardOutput.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (tracks.Length == 0)
+                throw new InvalidDataException("Video này không có track âm thanh.");
+
+            var transcripts = new List<string>();
+            for (var index = 0; index < tracks.Length; index++)
+            {
+                var audioPath = Path.Combine(workDirectory, "audio.wav");
+                var textPath = Path.Combine(workDirectory, "audio.txt");
+                var extraction = await RunProcessAsync(options.FfmpegPath, workDirectory, new[]
+                {
+                    "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", inputPath,
+                    "-map", $"0:a:{index}", "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", audioPath
+                }, cancellationToken);
+                if (extraction.ExitCode != 0)
+                    throw new VideoProcessingException("Không tách được âm thanh.", extraction.StandardError);
+
+                var transcription = await RunProcessAsync(options.WhisperPath, workDirectory, new[]
+                {
+                    audioPath, "--model", options.WhisperModel, "--task", "transcribe",
+                    "--output_format", "txt", "--output_dir", workDirectory, "--verbose", "False",
+                    "--threads", Math.Clamp(options.EncoderThreads, 1, 8).ToString(CultureInfo.InvariantCulture)
+                }, cancellationToken, TimeSpan.FromHours(2));
+                if (transcription.ExitCode != 0 || !File.Exists(textPath))
+                    throw new VideoProcessingException("Whisper không tạo được bản chép lời.", transcription.StandardError);
+
+                var transcript = (await File.ReadAllTextAsync(textPath, cancellationToken)).Trim();
+                File.Delete(textPath);
+                File.Delete(audioPath);
+                if (transcript.Length > 0)
+                    transcripts.Add(tracks.Length == 1 ? transcript : $"Track âm thanh {index + 1}\n{transcript}");
+            }
+
+            return string.Join("\n\n", transcripts);
+        }
+        finally
+        {
+            encodingSlots.Release();
+            RemoveWorkspace(workDirectory);
+        }
+    }
+
+    private void RemoveWorkspace(string workDirectory)
+    {
+        try
+        {
+            if (Directory.Exists(workDirectory))
+                Directory.Delete(workDirectory, recursive: true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            logger.LogWarning(exception, "Could not remove temporary video workspace {Workspace}", workDirectory);
+        }
+    }
+
+    private static string ValidateVideo(IFormFile video)
+    {
+        if (video.Length is <= 0 or > MaxUploadBytes)
+            throw new InvalidDataException("Video phải có dung lượng lớn hơn 0 và không vượt quá 500 MB.");
+
+        var extension = Path.GetExtension(video.FileName);
+        if (!SupportedExtensions.Contains(extension))
+            throw new InvalidDataException("Định dạng hỗ trợ: MP4, MOV, MKV, AVI, WEBM và M4V.");
+
+        return extension;
+    }
+
     private async Task<double> GetDurationAsync(string inputPath, CancellationToken cancellationToken)
     {
         var result = await RunProcessAsync(
@@ -250,7 +322,8 @@ public sealed class VideoTrimmerService
         string executable,
         string workingDirectory,
         IEnumerable<string> arguments,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        TimeSpan? timeLimit = null)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -263,6 +336,7 @@ public sealed class VideoTrimmerService
         };
         foreach (var argument in arguments)
             startInfo.ArgumentList.Add(argument);
+        startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
 
         using var process = new Process { StartInfo = startInfo };
         try
@@ -277,7 +351,7 @@ public sealed class VideoTrimmerService
 
         var stdoutTask = process.StandardOutput.ReadToEndAsync();
         var stderrTask = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(30));
+        using var timeout = new CancellationTokenSource(timeLimit ?? TimeSpan.FromMinutes(30));
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         try
         {
